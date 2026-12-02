@@ -125,7 +125,19 @@ def sendWaMessage(messageContent, messageChannel, messageAuthor, images=None, re
     }
     if replyMessage:
         requestData["replyMessage"] = replyMessage
-    resultData = requests.post(f"{WA_API_SERVER}/getMessage", json=requestData).json()
+    try:
+        response = requests.post(f"{WA_API_SERVER}/getMessage", json=requestData, timeout=30)
+        resultData = response.json()
+    except Exception as e:
+        print(f"[Error] Failed to connect or parse response: {e}")
+        return []
+
+    if (not isinstance(resultData, dict) or
+        "RESULT" not in resultData or
+        "DATA" not in resultData or
+        "msg" not in resultData["DATA"]):
+        print(f"[Error] Invalid response structure: {resultData}")
+        return []
 
     resultMessage = resultData["DATA"]["msg"]
 
